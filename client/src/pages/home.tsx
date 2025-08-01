@@ -140,7 +140,7 @@ export default function Home() {
               </div>
               <div>
                 <h1 className="text-xl font-semibold text-gray-900">AI Image Generator</h1>
-                <p className="text-sm text-gray-500">Powered by DALL-E</p>
+                <p className="text-sm text-gray-500">Powered by Nebius AI</p>
               </div>
             </div>
             <div className="hidden md:flex items-center space-x-4">

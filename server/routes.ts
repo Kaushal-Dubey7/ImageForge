@@ -5,9 +5,10 @@ import { generateImageSchema } from "@shared/schema";
 import { z } from "zod";
 import OpenAI from "openai";
 
-// the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+// Using Nebius AI Studio for image generation - OpenAI compatible API
 const openai = new OpenAI({ 
-  apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY_ENV_VAR || "default_key"
+  baseURL: "https://api.studio.nebius.ai/v1/",
+  apiKey: process.env.NEBIUS_API_KEY || process.env.OPENAI_API_KEY || "default_key"
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -18,13 +19,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = generateImageSchema.parse(req.body);
       const { prompt, size, quality } = validatedData;
 
-      // Generate image using DALL-E API
+      // Generate image using Nebius AI Studio
       const response = await openai.images.generate({
-        model: "dall-e-3",
+        model: "black-forest-labs/flux-schnell", // Fast, cost-effective model
         prompt: prompt,
         n: 1,
         size: size as "1024x1024" | "1792x1024" | "1024x1792",
-        quality: quality as "standard" | "hd",
+        response_format: "url",
       });
 
       if (!response.data || response.data.length === 0) {
@@ -57,15 +58,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       if (error instanceof Error) {
-        if (error.message.includes("API key")) {
+        if (error.message.includes("API key") || error.message.includes("Unauthorized")) {
           return res.status(401).json({ 
-            message: "OpenAI API key is invalid or missing" 
+            message: "Nebius API key is invalid or missing" 
           });
         }
         
-        if (error.message.includes("billing")) {
+        if (error.message.includes("billing") || error.message.includes("quota")) {
           return res.status(402).json({ 
-            message: "OpenAI API quota exceeded or billing issue" 
+            message: "Nebius API quota exceeded or billing issue" 
           });
         }
 
